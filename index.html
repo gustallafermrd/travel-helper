@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Travel Helper - Asistente del Viajero</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🧭 Travel Helper — Asistente del Viajero</h1>
+      <div class="meta">Sin registro • APIs públicas</div>
+    </header>
+
+    <div class="grid">
+      <!-- 1) Cotizador USD -> ARS -->
+      <div class="card" id="card-cotizador">
+        <div class="card-summary">
+          <div class="card-title">
+            <div class="icon">💵</div>
+            <strong>Cotizador (USD → ARS)</strong>
+          </div>
+          <div class="desc">Convierte rápido USD a ARS usando exchangerate.host</div>
+          <div class="card-action">
+            <button class="open-modal" aria-controls="modal">Abrir</button>
+          </div>
+        </div>
+
+        <div class="card-details" aria-hidden="true">
+          <label for="cot_monto">Monto en USD (1 - 1000)</label>
+          <input id="cot_monto" type="number" min="1" max="1000" value="100" />
+          <button id="cot_btn">Convertir a ARS</button>
+          <div class="out" id="cot_out">—</div>
+          <small>Fuente: exchangerate.host (sin clave)</small>
+        </div>
+      </div>
+
+      <!-- 2) Calculadora de propinas -->
+      <div class="card" id="card-propina">
+        <div class="card-summary">
+          <div class="card-title">
+            <div class="icon">💰</div>
+            <strong>Calculadora de propinas</strong>
+          </div>
+          <div class="desc">Calcula propina en moneda local según porcentaje</div>
+          <div class="card-action">
+            <button class="open-modal">Abrir</button>
+          </div>
+        </div>
+
+        <div class="card-details" aria-hidden="true">
+          <label for="prop_total">Monto de la cuenta (moneda local)</label>
+          <input id="prop_total" type="number" placeholder="Ej: 5000" />
+          <label for="prop_pct">Porcentaje (%)</label>
+          <input id="prop_pct" type="number" value="10" />
+          <button id="prop_btn">Calcular</button>
+          <div class="out" id="prop_out">—</div>
+          <small>Sugerencias: 5-10% (países que no usan costumbre de propina), 10-20% (común en restaurantes)</small>
+        </div>
+      </div>
+
+      <!-- 3) Conversor de zona horaria -->
+      <div class="card" id="card-zona">
+        <div class="card-summary">
+          <div class="card-title">
+            <div class="icon">⏰</div>
+            <strong>Conversor de zona horaria</strong>
+          </div>
+          <div class="desc">Convierte horas entre zonas tipo 'America/...' (worldtimeapi)</div>
+          <div class="card-action">
+            <button class="open-modal">Abrir</button>
+          </div>
+        </div>
+
+        <div class="card-details" aria-hidden="true">
+          <label>Hora local (detectada por defecto):</label>
+          <input id="tz_local_time" type="time" />
+          <div class="row" style="margin-top:8px">
+            <div class="half">
+              <label>Zona origen</label>
+              <select id="tz_origen"></select>
+            </div>
+            <div class="half">
+              <label>Zona destino</label>
+              <select id="tz_destino"></select>
+            </div>
+          </div>
+          <button id="tz_btn">Convertir hora</button>
+          <div class="out" id="tz_out">—</div>
+          <small>Se usan zonas tipo 'America/...' (apoya worldtimeapi.org)</small>
+        </div>
+      </div>
+
+      <!-- 4) Conversor de medidas -->
+      <div class="card" id="card-medidas">
+        <div class="card-summary">
+          <div class="card-title">
+            <div class="icon">📏</div>
+            <strong>Conversor de medidas</strong>
+          </div>
+          <div class="desc">Convierte entre km/miles, kg/lbs y °C/°F</div>
+          <div class="card-action">
+            <button class="open-modal">Abrir</button>
+          </div>
+        </div>
+
+        <div class="card-details" aria-hidden="true">
+          <label for="conv_val">Valor</label>
+          <input id="conv_val" type="number" value="1" />
+          <label for="conv_tipo">Conversión</label>
+          <select id="conv_tipo">
+            <option value="km_miles">Kilómetros → Millas</option>
+            <option value="miles_km">Millas → Kilómetros</option>
+            <option value="kg_lbs">Kilogramos → Libras</option>
+            <option value="lbs_kg">Libras → Kilogramos</option>
+            <option value="c_f">°C → °F</option>
+            <option value="f_c">°F → °C</option>
+          </select>
+          <button id="conv_btn">Convertir</button>
+          <div class="out" id="conv_out">—</div>
+        </div>
+      </div>
+
+      <!-- 5) Clima actual (wttr.in) -->
+      <div class="card" id="card-clima">
+        <div class="card-summary">
+          <div class="card-title">
+            <div class="icon">☀️</div>
+            <strong>Clima rápido</strong>
+          </div>
+          <div class="desc">Consulta el clima en texto simple desde wttr.in</div>
+          <div class="card-action">
+            <button class="open-modal">Abrir</button>
+          </div>
+        </div>
+
+        <div class="card-details" aria-hidden="true">
+          <label for="city_clima">Ciudad (ej: Buenos Aires)</label>
+          <input id="city_clima" type="text" placeholder="Ej: Buenos Aires" />
+          <button id="clima_btn">Ver clima</button>
+          <div class="out" id="clima_out">—</div>
+          <small>Fuente: wttr.in (texto simple)</small>
+        </div>
+      </div>
+
+      <!-- 6) Presupuesto diario -->
+      <div class="card" id="card-presupuesto">
+        <div class="card-summary">
+          <div class="card-title">
+            <div class="icon">💸</div>
+            <strong>Presupuesto diario</strong>
+          </div>
+          <div class="desc">Divide tu dinero total entre los días del viaje</div>
+          <div class="card-action">
+            <button class="open-modal">Abrir</button>
+          </div>
+        </div>
+
+        <div class="card-details" aria-hidden="true">
+          <label for="pres_total">Dinero total (moneda local)</label>
+          <input id="pres_total" type="number" placeholder="Ej: 100000" />
+          <label for="pres_days">Días de viaje</label>
+          <input id="pres_days" type="number" value="7" />
+          <button id="pres_btn">Calcular por día</button>
+          <div class="out" id="pres_out">—</div>
+        </div>
+      </div>
+
+      <!-- 7) Divisor de cuenta -->
+      <div class="card" id="card-split">
+        <div class="card-summary">
+          <div class="card-title">
+            <div class="icon">🔢</div>
+            <strong>Divisor de cuenta</strong>
+          </div>
+          <div class="desc">Divide un total entre varias personas</div>
+          <div class="card-action">
+            <button class="open-modal">Abrir</button>
+          </div>
+        </div>
+
+        <div class="card-details" aria-hidden="true">
+          <label for="split_total">Total (moneda local)</label>
+          <input id="split_total" type="number" />
+          <label for="split_people">Cantidad de personas</label>
+          <input id="split_people" type="number" value="2" min="1" />
+          <button id="split_btn">Dividir</button>
+          <div class="out" id="split_out">—</div>
+        </div>
+      </div>
+
+      <!-- 8) Frases útiles -->
+      <div class="card" id="card-frases">
+        <div class="card-summary">
+          <div class="card-title">
+            <div class="icon">💬</div>
+            <strong>Frases útiles</strong>
+          </div>
+          <div class="desc">Frases cortas y prácticas para viajeros</div>
+          <div class="card-action">
+            <button class="open-modal">Abrir</button>
+          </div>
+        </div>
+
+        <div class="card-details" aria-hidden="true">
+          <label for="lang_frase">Idioma</label>
+          <select id="lang_frase">
+            <option value="en">Inglés</option>
+            <option value="pt">Portugués</option>
+            <option value="fr">Francés</option>
+            <option value="es">Español</option>
+          </select>
+          <button id="frase_btn">Mostrar frases</button>
+          <div class="out" id="frase_out">—</div>
+          <small>Frases cortas y prácticas para viajeros</small>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Recomendación: si ves la página en blanco o las funciones externas no responden, servila con Python o súbela a Netlify (evita bloqueos CORS).
+    </footer>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <header>
+        <strong id="modal-title">Detalle</strong>
+        <button class="close" id="modal-close">Cerrar</button>
+      </header>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
